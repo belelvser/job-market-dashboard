@@ -1,4 +1,4 @@
-# Europe IT Vacancies Dashboard
+ï»¿# Europe IT Vacancies Dashboard
 
 Final course project repository: data collection, preprocessing, and visualization of IT vacancies in Europe.
 
@@ -12,26 +12,26 @@ Final course project repository: data collection, preprocessing, and visualizati
 ## Repository Structure
 ```text
 job-market-dashboard/
-+-- data/
-¦   +-- raw/
-¦   ¦   L-- jobs_raw.csv
-¦   L-- processed/
-¦       L-- jobs_clean.csv
-+-- src/
-¦   +-- collect.py
-¦   L-- clean.py
-+-- dashboard/
-¦   +-- index.html
-¦   +-- styles.css
-¦   +-- app.js
-¦   L-- vendor/
-¦       +-- chart.umd.min.js
-¦       L-- papaparse.min.js
-+-- notebooks/
-¦   L-- europe_jobs_cleaning_analysis_salary_monthly_usd.ipynb
-+-- .env.example
-+-- requirements.txt
-L-- README.md
+|-- data/
+|   |-- raw/
+|   |   `-- jobs_raw.csv
+|   `-- processed/
+|       `-- jobs_clean.csv
+|-- src/
+|   |-- collect.py
+|   `-- clean.py
+|-- dashboard/
+|   |-- index.html
+|   |-- styles.css
+|   |-- app.js
+|   `-- vendor/
+|       |-- chart.umd.min.js
+|       `-- papaparse.min.js
+|-- notebooks/
+|   `-- europe_jobs_cleaning_analysis_salary_monthly_usd.ipynb
+|-- .env.example
+|-- requirements.txt
+`-- README.md
 ```
 
 ## Requirements
@@ -41,7 +41,7 @@ L-- README.md
 Install dependencies:
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
+.venv\\Scripts\\activate
 pip install -r requirements.txt
 ```
 
