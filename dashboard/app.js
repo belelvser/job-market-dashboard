@@ -64,15 +64,79 @@ const SKILL_PATTERNS = [
   ["QA", /\bqa\b|testing|test automation/i]
 ];
 
+const EUROPE_COUNTRIES = [
+  "Albania", "Andorra", "Armenia", "Austria", "Azerbaijan", "Belarus", "Belgium",
+  "Bosnia and Herzegovina", "Bulgaria", "Croatia", "Cyprus", "Czech Republic", "Denmark",
+  "Estonia", "Finland", "France", "Georgia", "Germany", "Greece", "Hungary", "Iceland",
+  "Ireland", "Italy", "Kosovo", "Latvia", "Liechtenstein", "Lithuania", "Luxembourg",
+  "Malta", "Moldova", "Monaco", "Montenegro", "Netherlands", "North Macedonia", "Norway",
+  "Poland", "Portugal", "Romania", "Russia", "San Marino", "Serbia", "Slovakia", "Slovenia",
+  "Spain", "Sweden", "Switzerland", "Turkey", "Ukraine", "United Kingdom", "Vatican City", "Remote"
+];
+
+const COUNTRY_ALIASES = {
+  uk: "United Kingdom",
+  england: "United Kingdom",
+  scotland: "United Kingdom",
+  wales: "United Kingdom",
+  "northern ireland": "United Kingdom",
+  "great britain": "United Kingdom",
+  "czechia": "Czech Republic",
+  "republic of ireland": "Ireland",
+  "the netherlands": "Netherlands",
+  "macedonia": "North Macedonia"
+};
+
+const FX_TO_USD = {
+  USD: 1.0,
+  EUR: 1.08,
+  GBP: 1.27,
+  CHF: 1.11,
+  PLN: 0.25,
+  SEK: 0.095,
+  NOK: 0.094,
+  DKK: 0.145,
+  CZK: 0.043,
+  HUF: 0.0028,
+  RON: 0.22,
+  TRY: 0.031,
+  UAH: 0.025,
+  RUB: 0.011,
+  CAD: 0.74,
+  AUD: 0.66
+};
+
+const JOB_FAMILY_RULES = [
+  ["Data Engineer", /\bdata engineer\b|data platform|etl\b|analytics engineer|big data|datawarehouse/i],
+  ["Machine Learning Engineer", /machine learning|mlops|ai engineer|nlp|computer vision/i],
+  ["Data Scientist", /\bdata scientist\b/i],
+  ["Data Analyst", /\bdata analyst\b|business intelligence|bi analyst|analytics\b|business analyst/i],
+  ["DevOps Engineer", /\bdevops\b|\bsre\b|site reliability|infrastructure engineer|platform engineer/i],
+  ["Cloud Engineer", /\bcloud engineer\b|\baws\b|\bazure\b|\bgcp\b|kubernetes/i],
+  ["Backend Developer", /\bbackend\b|back-end|api developer|java developer|python developer/i],
+  ["Frontend Developer", /\bfrontend\b|front-end|react developer|ui developer|web developer/i],
+  ["Full Stack Developer", /full[\s-]?stack/i],
+  ["QA Engineer", /\bqa\b|quality assurance|test automation|software tester/i],
+  ["Software Engineer", /software engineer|software developer|application developer/i]
+];
+
+const EUROPE_COUNTRIES_SORTED = [...EUROPE_COUNTRIES].sort((a, b) => b.length - a.length);
 
 function toNumber(v) {
   if (v === null || v === undefined || v === "") return null;
-  const n = Number(v);
+  const n = Number(String(v).replace(",", "."));
   return Number.isFinite(n) ? n : null;
 }
 
-function safeText(v, fallback = "Unknown") {
+function normalizeEmptyValue(v) {
   const s = String(v ?? "").trim();
+  if (!s) return "";
+  if (/^(nan|null|none|unknown|n\/a|na)$/i.test(s)) return "";
+  return s;
+}
+
+function safeText(v, fallback = "Unknown") {
+  const s = normalizeEmptyValue(v);
   return s ? s : fallback;
 }
 
@@ -96,6 +160,142 @@ function getCanvas(id) {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Missing chart element: ${id}`);
   return el;
+}
+
+function escapeRegExp(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function toBinaryFlag(...values) {
+  for (const v of values) {
+    if (v === null || v === undefined) continue;
+    const s = String(v).trim().toLowerCase();
+    if (s === "1" || s === "true" || s === "yes") return 1;
+    if (s === "0" || s === "false" || s === "no") return 0;
+  }
+  return 0;
+}
+
+function normalizeCountryName(v) {
+  const raw = normalizeEmptyValue(v);
+  if (!raw) return "";
+
+  const lower = raw.toLowerCase();
+  if (COUNTRY_ALIASES[lower]) return COUNTRY_ALIASES[lower];
+
+  const exact = EUROPE_COUNTRIES.find((country) => country.toLowerCase() === lower);
+  if (exact) return exact;
+
+  return raw;
+}
+
+function inferCountry(row) {
+  const directFields = [row.country_clean, row.country_requested, row.country];
+  for (const field of directFields) {
+    const normalized = normalizeCountryName(field);
+    if (normalized) return normalized;
+  }
+
+  const location = normalizeEmptyValue(row.location).toLowerCase();
+  if (!location) return "Unknown";
+  if (/(remote|work from home|home office|anywhere)/i.test(location)) return "Remote";
+
+  for (const country of EUROPE_COUNTRIES_SORTED) {
+    const rx = new RegExp(`\\b${escapeRegExp(country.toLowerCase())}\\b`, "i");
+    if (rx.test(location)) return country;
+  }
+
+  if (/\b(uk|england|scotland|wales|northern ireland)\b/i.test(location)) return "United Kingdom";
+  if (/\b(united states|usa|u\.s\.)\b/i.test(location)) return "United States";
+
+  return "Unknown";
+}
+
+function parseAmountToken(token) {
+  if (!token) return null;
+  const compact = String(token).replace(/\s+/g, "").replace(/,/g, "").toLowerCase();
+  const m = compact.match(/^(\d+(?:\.\d+)?)([km])?$/i);
+  if (!m) return null;
+  const value = Number(m[1]);
+  if (!Number.isFinite(value)) return null;
+  const suffix = (m[2] || "").toLowerCase();
+  if (suffix === "k") return value * 1_000;
+  if (suffix === "m") return value * 1_000_000;
+  return value;
+}
+
+function detectCurrency(salaryText) {
+  const s = String(salaryText || "").toLowerCase();
+  if (s.includes("€") || /\beur\b/.test(s)) return "EUR";
+  if (s.includes("£") || /\bgbp\b/.test(s)) return "GBP";
+  if (/\bpln\b/.test(s)) return "PLN";
+  if (/\bsek\b/.test(s)) return "SEK";
+  if (/\bnok\b/.test(s)) return "NOK";
+  if (/\bdkk\b/.test(s)) return "DKK";
+  if (/\bchf\b/.test(s)) return "CHF";
+  if (/\bczk\b/.test(s)) return "CZK";
+  if (/\bhuf\b/.test(s)) return "HUF";
+  if (/\bron\b/.test(s)) return "RON";
+  if (/\btry\b/.test(s)) return "TRY";
+  if (/\buah\b/.test(s)) return "UAH";
+  if (/\brub\b/.test(s)) return "RUB";
+  if (/\bcad\b/.test(s)) return "CAD";
+  if (/\baud\b/.test(s)) return "AUD";
+  if (s.includes("$") || /\busd\b/.test(s)) return "USD";
+  return "USD";
+}
+
+function detectSalaryPeriodFactor(salaryText) {
+  const s = String(salaryText || "").toLowerCase();
+  if (/\b(hour|hr|hourly)\b/.test(s)) return 160;
+  if (/\b(day|daily)\b/.test(s)) return 22;
+  if (/\b(week|weekly)\b/.test(s)) return 4.33;
+  if (/\b(month|monthly|mo)\b/.test(s)) return 1;
+  if (/\b(year|annual|annum|yr|yearly)\b/.test(s)) return 1 / 12;
+  return 1 / 12;
+}
+
+function parseSalaryToMonthlyUsd(salaryText) {
+  const text = normalizeEmptyValue(salaryText);
+  if (!text) return null;
+
+  const rawMatches = text.match(/\d+(?:[.,]\d+)?\s*[kKmM]?/g) || [];
+  const values = rawMatches.map(parseAmountToken).filter((v) => v !== null);
+  if (!values.length) return null;
+
+  const minVal = Math.min(...values);
+  const maxVal = Math.max(...values);
+  const avgVal = (minVal + maxVal) / 2;
+
+  const currency = detectCurrency(text);
+  const fx = FX_TO_USD[currency] || 1.0;
+  const monthlyFactor = detectSalaryPeriodFactor(text);
+
+  const monthlyNative = avgVal * monthlyFactor;
+  const monthlyUsd = monthlyNative * fx;
+
+  if (!Number.isFinite(monthlyUsd) || monthlyUsd <= 0) return null;
+  if (monthlyUsd > 300000) return null;
+
+  return monthlyUsd;
+}
+
+function inferCategory(row) {
+  const original = normalizeEmptyValue(row.category).toUpperCase();
+  if (original === "IT" || original === "DS") return original;
+  const text = `${row.title || ""} ${row.query || ""} ${row.snippet || ""}`.toLowerCase();
+  if (/data scientist|data analyst|machine learning|mlops|ai engineer|nlp|computer vision/.test(text)) return "DS";
+  return "IT";
+}
+
+function inferJobFamily(row) {
+  const raw = normalizeEmptyValue(row.job_family);
+  if (raw) return raw;
+  const text = `${row.title || ""} ${row.query || ""} ${row.snippet || ""}`.toLowerCase();
+  for (const [label, rx] of JOB_FAMILY_RULES) {
+    if (rx.test(text)) return label;
+  }
+  return "Software Engineer";
 }
 
 
@@ -177,8 +377,12 @@ function preprocess(rows) {
   return rows
     .filter((r) => r && typeof r === "object")
     .map((r) => {
-      const salaryMonthly = toNumber(r.salary_monthly_usd);
-      const salaryUsable = String(r.salary_usable).trim() === "1" ? 1 : 0;
+      const parsedSalary = parseSalaryToMonthlyUsd(r.salary);
+      const salaryMonthly = toNumber(r.salary_monthly_usd) ?? parsedSalary;
+      const salaryUsable = (toBinaryFlag(r.salary_usable, r.salary_available, r.has_salary) === 1 || salaryMonthly !== null) ? 1 : 0;
+      const country = inferCountry(r);
+      const category = inferCategory(r);
+      const jobFamily = inferJobFamily(r);
       const skills = extractSkills(r);
 
       return {
@@ -186,9 +390,9 @@ function preprocess(rows) {
         title: safeText(r.title, "Unknown"),
         title_normalized: normalizeTitle(r.title),
         company: safeText(r.company, "Unknown"),
-        category: safeText(r.category, "Unknown"),
-        country_clean: safeText(r.country_clean, "Unknown"),
-        job_family: safeText(r.job_family, "Unknown"),
+        category,
+        country_clean: country,
+        job_family: jobFamily,
         seniority: safeText(r.seniority, "Unknown"),
         type: safeText(r.type, "Unknown"),
         link: safeText(r.link, ""),
