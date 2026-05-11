@@ -1,41 +1,92 @@
-﻿# Job Market Dashboard (HH + IT/DS)
+# Europe IT Vacancies Dashboard
 
-Проект по скрапингу вакансий и визуализации рынка труда в направлениях Data Science и IT.
+Final course project repository: data collection, preprocessing, and visualization of IT vacancies in Europe.
 
-## Goal
-Собрать, очистить и визуализировать **5000 вакансий** (после cleaning) по DS/IT (RU или global),
-подготовить **деплой дашборда** и выложить **полный код в GitHub**.
+## What is included
+- Raw dataset from Jooble: `data/raw/jobs_raw.csv`
+- Cleaned dataset for analytics: `data/processed/jobs_clean.csv`
+- Data pipeline scripts: `src/collect.py`, `src/clean.py`
+- Frontend dashboard: `dashboard/index.html`, `dashboard/app.js`, `dashboard/styles.css`
+- Supporting notebook: `notebooks/europe_jobs_cleaning_analysis_salary_monthly_usd.ipynb`
 
-**Deadline:** May 11th
-
-## Project Structure
+## Repository Structure
 ```text
 job-market-dashboard/
-├── data/
-│   ├── raw/
-│   └── processed/
-├── src/
-├── dashboard/
-├── notebooks/
-├── requirements.txt
-└── README.md
++-- data/
+�   +-- raw/
+�   �   L-- jobs_raw.csv
+�   L-- processed/
+�       L-- jobs_clean.csv
++-- src/
+�   +-- collect.py
+�   L-- clean.py
++-- dashboard/
+�   +-- index.html
+�   +-- styles.css
+�   +-- app.js
+�   L-- vendor/
+�       +-- chart.umd.min.js
+�       L-- papaparse.min.js
++-- notebooks/
+�   L-- europe_jobs_cleaning_analysis_salary_monthly_usd.ipynb
++-- .env.example
++-- requirements.txt
+L-- README.md
 ```
 
-## Suggested Workflow
-1. Scraping: парсинг вакансий с HH (и/или global источников).
-2. Cleaning: удаление дублей, нормализация зарплат/валют, очистка текстов.
-3. Feature engineering: навыки, грейд, регион, тип занятости, зарплатные диапазоны.
-4. Visualization: ключевые метрики и интерактивные графики.
-5. Deployment: публикация дашборда.
+## Requirements
+- Python 3.10+
+- pip
 
-## Deliverables
-- Репозиторий на GitHub с полным кодом.
-- Обработанный датасет (минимум 5000 вакансий после очистки).
-- Деплой дашборда и ссылка для проверки.
-
-## Quick Start
+Install dependencies:
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+## Environment
+Create `.env` based on `.env.example`:
+```env
+JOOBLE_API_KEY=your_jooble_api_key_here
+```
+
+## Data Pipeline
+1. Collect raw vacancies from Jooble (optional, if raw file already exists):
+```bash
+python src/collect.py --pages 2 --per-page 100 --output data/raw/jobs_raw.csv
+```
+
+2. Clean and normalize dataset:
+```bash
+python src/clean.py
+```
+Output:
+- `data/processed/jobs_clean.csv`
+
+## Run Dashboard
+From repository root:
+```bash
+python -m http.server 8000
+```
+Open:
+- `http://localhost:8000/dashboard/index.html`
+
+## Dashboard Content
+- Jobs by country
+- Top IT specialties by median salary
+- Salary distribution
+- Top 10 job titles
+- Top skills by median salary
+- Top 10 companies
+- Browse vacancies table with filtering, sorting, and pagination
+
+## Notes
+- Salary values are shown in monthly USD where available.
+- Obvious outlier vacancy rows are excluded in frontend preprocessing.
+- Dashboard reads data directly from `data/processed/jobs_clean.csv`.
+
+## Submission Checklist
+- Cleaned dataset committed
+- Full source code committed
+- Dashboard committed and runnable locally

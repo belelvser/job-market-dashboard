@@ -1,4 +1,13 @@
-﻿.venv/
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*.log
 .ipynb_checkpoints/
+
+# Local secrets / temp artifacts
+.env
+.tmp_ref_*
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

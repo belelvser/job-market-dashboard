@@ -1,0 +1,283 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --primary-color: #0f766e;
+  --secondary-color: #155e75;
+  --accent-color: #ea580c;
+  --info-color: #06b6d4;
+  --bg-color: #f4f7f6;
+  --card-bg: #ffffff;
+  --text-dark: #16312a;
+  --text-light: #5b746b;
+  --border-color: #dce7e2;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-dark);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.error-box {
+  margin-top: 16px;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-left: 5px solid #dc2626;
+  background: #fef2f2;
+  color: #7f1d1d;
+  border-radius: 8px;
+  font-size: 0.92em;
+}
+
+.topline {
+  margin: 42px 0 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-dark);
+}
+
+.topline-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 920px;
+}
+
+.topline h1 {
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  line-height: 1.1;
+  color: #0b3a34;
+  margin: 0;
+}
+
+.topline p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #50766e;
+  max-width: 860px;
+}
+
+.summary-line {
+  margin-bottom: 34px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: #2a4f47;
+  font-size: 0.95rem;
+}
+
+.summary-line strong {
+  color: #0f4f49;
+  margin-right: 4px;
+}
+
+.charts-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  width: min(1100px, 86%);
+  margin: 0 auto 20px;
+}
+
+.chart-container {
+  background: transparent;
+  padding: 2px 4px 6px;
+}
+
+.chart-container h2 {
+  margin-bottom: 8px;
+  font-size: 1em;
+  color: var(--text-dark);
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 6px;
+}
+
+.chart-container canvas {
+  max-height: 190px;
+  height: 190px !important;
+}
+
+.jobs-table-section {
+  background: transparent;
+  padding: 4px 0 8px;
+  margin-bottom: 20px;
+}
+
+.jobs-table-section h2 {
+  margin-bottom: 14px;
+  font-size: 1.35em;
+}
+
+.table-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.filter-input,
+.filter-select {
+  padding: 9px 11px;
+  border: 1px solid #c8d9d2;
+  border-radius: 7px;
+  font-size: 0.93em;
+  font-family: inherit;
+  background: #fff;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9em;
+  color: #294b42;
+}
+
+.btn {
+  padding: 9px 13px;
+  border: none;
+  border-radius: 7px;
+  font-size: 0.9em;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary {
+  background: #e8eeeb;
+  color: #24433a;
+}
+
+.btn-secondary:hover {
+  background: #d5e2dc;
+}
+
+.table-note {
+  color: #44655d;
+  font-size: 0.84rem;
+  margin-bottom: 8px;
+}
+
+.table-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.entries-info {
+  color: var(--text-light);
+  font-size: 0.9em;
+}
+
+.pagination {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#page-info {
+  min-width: 110px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.jobs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93em;
+  table-layout: fixed;
+}
+
+.jobs-table thead {
+  background: #f0f5f3;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.jobs-table th,
+.jobs-table td {
+  padding: 11px;
+  text-align: left;
+  border-bottom: 1px solid #edf3f0;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.jobs-table tbody tr:hover {
+  background: #f7fbf9;
+}
+
+.skill-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  margin: 2px 3px 2px 0;
+  font-size: 0.78em;
+  border-radius: 999px;
+  color: #0f4f49;
+  background: #dcf5f2;
+}
+
+.salary-chip {
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
+.footer {
+  text-align: center;
+  color: var(--text-light);
+  padding: 14px 0 28px;
+  font-size: 0.9em;
+}
+
+code {
+  background: #ebf2ef;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+@media (max-width: 1200px) {
+  .charts-section {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .topline { padding: 0; gap: 8px; border-radius: 0; }
+  .topline h1 { font-size: 2rem; }
+  .summary-line { font-size: 0.88rem; gap: 11px; }
+  .table-filters { grid-template-columns: 1fr; }
+  .jobs-table { font-size: 0.84em; }
+  .jobs-table th, .jobs-table td { padding: 8px; }
+}

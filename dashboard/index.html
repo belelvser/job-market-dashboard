@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Europe Job Market Dashboard</title>
+  <script src="./vendor/chart.umd.min.js"></script>
+  <script src="./vendor/papaparse.min.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=20260511-6">
+</head>
+<body>
+  <div class="container">
+    <div id="error-box" class="error-box" style="display:none;"></div>
+    <header class="topline">
+      <div class="topline-main">
+        <h1>Europe: IT Vacancies</h1>
+        <p>
+          Data collected from Jooble. Jooble is an international job aggregator that works as a job search engine across 70+ countries.
+        </p>
+      </div>
+    </header>
+
+    <section class="summary-line">
+      <span><strong id="total-jobs">0</strong> Jobs</span>
+      <span><strong id="total-companies">0</strong> Companies</span>
+      <span><strong id="total-countries">0</strong> Countries</span>
+      <span><strong id="median-salary">$0</strong> Median Salary / Month</span>
+      <span><strong id="avg-experience">0 years</strong> Avg Experience</span>
+    </section>
+
+    <section class="charts-section">
+      <div class="chart-container">
+        <h2>Jobs by Country</h2>
+        <canvas id="location-chart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h2>Top IT Specialties by Median Salary</h2>
+        <canvas id="specialty-salary-top-chart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h2>Salary Distribution (Monthly USD)</h2>
+        <canvas id="salary-chart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h2>Top 10 Job Titles</h2>
+        <canvas id="titles-chart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h2>Top Skills by Median Salary</h2>
+        <canvas id="skill-salary-top-chart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h2>Top 10 Companies</h2>
+        <canvas id="companies-chart"></canvas>
+      </div>
+    </section>
+
+    <section class="jobs-table-section">
+      <h2>Browse Vacancies</h2>
+      <div class="table-filters">
+        <input type="text" id="table-search-filter" class="filter-input" placeholder="Search title or company...">
+        <select id="table-country-filter" class="filter-select">
+          <option value="">All Countries</option>
+        </select>
+        <select id="table-company-filter" class="filter-select">
+          <option value="">All Companies</option>
+        </select>
+        <select id="table-type-filter" class="filter-select">
+          <option value="">All Types</option>
+        </select>
+        <select id="table-skill-filter" class="filter-select">
+          <option value="">All Skills</option>
+        </select>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="table-salary-only-filter">
+          Only usable salary
+        </label>
+        <select id="table-sort-by" class="filter-select">
+          <option value="salary_monthly_usd">Sort by Salary (Monthly USD)</option>
+          <option value="title">Sort by Title</option>
+          <option value="company">Sort by Company</option>
+          <option value="country_clean">Sort by Country</option>
+        </select>
+        <select id="table-sort-order" class="filter-select">
+          <option value="desc">Descending</option>
+          <option value="asc">Ascending</option>
+        </select>
+        <button id="table-reset-filters" class="btn btn-secondary">Reset</button>
+      </div>
+      <p class="table-note">Salary is shown as monthly USD when available.</p>
+      <div class="table-controls">
+        <div class="entries-info">
+          Showing <span id="showing-start">0</span>-<span id="showing-end">0</span>
+          of <span id="showing-total">0</span> jobs
+        </div>
+        <div class="pagination">
+          <button id="prev-page" class="btn btn-secondary">Previous</button>
+          <span id="page-info">Page 1</span>
+          <button id="next-page" class="btn btn-secondary">Next</button>
+        </div>
+      </div>
+      <table class="jobs-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Company</th>
+            <th>Country</th>
+            <th>Monthly Salary (USD)</th>
+            <th>Type</th>
+            <th>Skills</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody id="jobs-table-body"></tbody>
+      </table>
+    </section>
+
+    <footer class="footer">
+      <p>Dashboard based on <code>data/processed/jobs_clean.csv</code></p>
+    </footer>
+  </div>
+
+  <script src="./app.js?v=20260511-6"></script>
+</body>
+</html>
